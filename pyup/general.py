@@ -25,7 +25,7 @@ class General(PyUp):
         :return: :class:`Response <Response>` object
         :rtype: requests.Response
         '''
-        if type != 'coin' or 'exp' or 'item':
+        if type not in ('coin', 'exp', 'item'):
             raise ValueError("param: content: value must be a value of 'coin', 'exp' or 'item'.")
         if type == 'item' and item_id == 0 or item_name == '':
             raise ValueError("param: type: value 'item' requires item_id and item_name to have values.")
@@ -43,7 +43,7 @@ class General(PyUp):
             else:
                 continue
         url = url[:-3]
-        result = call(call=url)
+        result = call(call=url, host=self.host, port=self.port)
         return result
 
     def toast(self, text: str, type: int = 0, isLong: bool = False) -> Response:
@@ -73,7 +73,7 @@ class General(PyUp):
                 continue
         url = url[:-3]
         
-        result = call(call=url)
+        result = call(call=url, host=self.host, port=self.port)
 
         return result
 
@@ -109,6 +109,6 @@ class General(PyUp):
                 continue
         url = url[:-3]
 
-        result = call(call=url)
+        result = call(call=url, host=self.host, port=self.port)
         
         return result

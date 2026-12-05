@@ -5,7 +5,9 @@ class Pomodoro(PyUp):
 
     def __init__(self, pyup: PyUp):
         '''
-        Some api calls for communication with the Pomodoro record in LifeUp.
+        Create Pomodoro API methods using an existing LifeUp connection.
+
+        :param PyUp pyup: Configured PyUp connection containing the LifeUp host and port.
         '''
         super().__init__(pyup.host, pyup.port)
         self.host = pyup.host
@@ -15,7 +17,13 @@ class Pomodoro(PyUp):
         '''
         Adds new Pomodoro record to LifeUp.
 
-
+        :param (optional) datetime start_time: Start time of the session.
+        :param (optional) int duration: Session duration in seconds (at least 30).
+        :param (optional) datetime end_time: End time of the session.
+        :param (optional) bool reward_tomatoes: Whether to grant the Pomodoro tomato reward.
+        :param (optional) int task_id: Local ID of the associated task; provide this, task_gid, or task_name.
+        :param (optional) int task_gid: Global ID of the associated task; provide this, task_id, or task_name.
+        :param (optional) str task_name: Name of the associated task; provide this, task_id, or task_gid.
         :return: :class:`Response <Response>` object
         :rtype: requests.Response
         '''
@@ -43,7 +51,7 @@ class Pomodoro(PyUp):
         else:
             raise ValueError("OneOfType: duration, end_time or start_time must have a value.")
 
-        if task_gid or task_id or task_name is None:
+        if task_gid is None and task_id is None and task_name is None:
             raise ValueError("OneOfType: task_id, task_gid or task_name must have a value.")            
         if task_id is not None and task_id < 1:
             raise ValueError("param: task_id: value must be greater than 0")
@@ -73,7 +81,15 @@ class Pomodoro(PyUp):
         '''
         Edits a record with the given edit_item_id. If not record is found, a new one will be created.
 
-
+        :param int edit_item_id: ID of the Pomodoro record to edit.
+        :param (optional) datetime start_time: Start time of the session.
+        :param (optional) int duration: Session duration in seconds (at least 30).
+        :param (optional) datetime end_time: End time of the session.
+        :param (optional) bool reward_tomatoes: Whether to grant the Pomodoro tomato reward.
+        :param (optional) int task_id: Local ID of the associated task; provide this, task_gid, or task_name.
+        :param (optional) int task_gid: Global ID of the associated task; provide this, task_id, or task_name.
+        :param (optional) str task_name: Name of the associated task; provide this, task_id, or task_gid.
+        :param (optional) bool ui: Whether LifeUp should show the edit UI.
         :return: :class:`Response <Response>` object
         :rtype: requests.Response
         '''
@@ -101,7 +117,7 @@ class Pomodoro(PyUp):
         else:
             raise ValueError("OneOfType: duration, end_time or start_time must have a value.")
 
-        if task_gid or task_id or task_name is None:
+        if task_gid is None and task_id is None and task_name is None:
             raise ValueError("OneOfType: task_id, task_gid or task_name must have a value.")            
         if task_id is not None and task_id < 1:
             raise ValueError("param: task_id: value must be greater than 0")

@@ -5,13 +5,22 @@ class ATM(PyUp):
 
     def __init__(self, pyup:PyUp):
         '''
-        Some api calls for communicating with the shop in LifeUp.
+        Create ATM API methods using an existing LifeUp connection.
+
+        :param PyUp pyup: Configured PyUp connection containing the LifeUp host and port.
         '''
         super().__init__(pyup.host, pyup.port)
         self.host = pyup.host
         self.port = pyup.port
 
     def deposit(self, amount: int):
+        '''
+        Deposit coins into the LifeUp bank.
+
+        :param int amount: Number of coins to deposit (must be greater than 0).
+        :return: :class:`Response <Response>` object
+        :rtype: requests.Response
+        '''
 
         params = vars()
         try:
@@ -35,6 +44,13 @@ class ATM(PyUp):
         return result
     
     def withdraw(self, amount: int):
+        '''
+        Withdraw coins from the LifeUp bank.
+
+        :param int amount: Number of coins to withdraw (must be greater than 0).
+        :return: :class:`Response <Response>` object
+        :rtype: requests.Response
+        '''
 
         params = vars()
         try:

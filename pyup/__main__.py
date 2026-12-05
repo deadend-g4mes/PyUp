@@ -19,13 +19,11 @@ def call(call,host,port) -> Response:
   url = 'http://' + host + ':' + port + '/api?' + call
   return http.get(url=url)
 
-def color_check(hex: str):
-  match = re.seach(r'^#(?:[0-9a-fA-F]{3}){1,2}$', hex)
-
-  if match:                      
+def color_check(hex: str | None) -> bool:
+  if hex is None:
     return True
-  else:
-    return False
+
+  return re.fullmatch(r'#(?:[0-9a-fA-F]{3}){1,2}', hex) is not None
 
 def time_to_epoch(date:datetime):
 

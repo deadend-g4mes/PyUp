@@ -1,378 +1,383 @@
 # PyUp
-### a Python Library for easy usage of the LifeUp API.
 
-## Table of Contents
-- [Getting Started](#getting-started)
-- [General Class](#general-class)
-  - [General.toast](#generaltoast)
-  - [General.reward](#generalreward)
-  - [General.penalty](#generalpenalty)
-- [Task Class](#task-class)
-  - [Task.add_task](#taskadd_task)
-  - [Task.complete_task](#taskcomplete_task)
-  - [Task.give_up_task](#taskgive_up_task)
-  - [Task.freeze_task](#taskfreeze_task)
-  - [Task.unfreeze_task](#taskunfreeze_task)
-  - [Task.delete_task](#taskdelete_task)
-- [Shop Class](#shop-class)
-  - [Shop.add_item](#shopadd_item)
-  - [Shop.add_item](#shopedit_item)
-  - [Shop.add_item](#shopuse_item)
-  - [Shop.add_item](#shopedit_loot_box)
-- [ATM Class](#atm-class)
-  - [ATM.deposit](#atmdeposit)
-  - [ATM.withdraw](#atmwithdraw)
-- [Pomodoro Class](#pomodoro-class)
-  - [Pomodoro.add_record](#pomodoroadd_record)
-  - [Pomodoro.edit_pomodoro](#pomodoroedit_pomodoro)
-## Getting Started
-### installing the package
-Install the PyUp library using the follow command.
-```
-  pip install PyUp-LifeUp-API
-```
-You will also need to install requests since the requirements.txt isn't working currently.
-```
-pip install requests
-```
-### Setup
-Once pip finishes installing the PyUp Library, initialize the PyUp API like so
+A Python library for interacting with the LifeUp API.
 
-The `PyUp` class will be used as the basis for all API interactions. 
-You can add the other modules by adding `, module-name` after `from pyup import PyUp`.
+## Installation
 
-for a more in-depth understand of the API, check it the [official LifeUp API documentation](https://docs.lifeupapp.fun/en/#/guide/api?id=popup-message).
+```shell
+pip install PyUp-LifeUp-API
+```
 
-# General Class
-The General class is a class of the pyup library that focuses on the most basic LifeUp API interactions.
+## Setup
+
+Create a `PyUp` connection with the host and port configured in LifeUp, then
+pass it to the API class you want to use. The examples below assume this setup:
+
 ```python
-from pyup import PyUp, General
+from pyup import ATM, General, Pomodoro, PyUp, Shop, Task
 
-pyup = PyUp('host_ip', 'port')
-up_gen = General(pyup)
+pyup = PyUp(host="host_ip", port="port")
+general = General(pyup)
+tasks = Task(pyup)
+shop = Shop(pyup)
+atm = ATM(pyup)
+pomodoro = Pomodoro(pyup)
 ```
 
-## General.toast
-### a method for sending custom pop-up messages to the LifeUp API
-returns request.Response
-### ---code example---
+Methods return a `requests.Response`. Optional parameters default to `None`
+unless another default is shown. Parameters described as alternatives mean
+provide at least one of those values.
+
+## Running tests
+
+Run the unit tests from the project root:
+
+```shell
+python -m unittest discover -s tests -v
+```
+
+## General
+
+### `General.toast(text, type=0, isLong=False)`
+
+Show a styled popup message.
+
 ```python
-from pyup import PyUp, General
-
-pyup = PyUp('host_ip', 'port')
-up_gen = General(pyup)
-
-popup_result = up_gen.toast(text='example text')
+response = general.toast(text="Task complete!", type=1, isLong=True)
 ```
-### ---parameters---
-### text
-the message that appears on the prompt.
-</br> `str`
-### (optional) type
-a number from 0-6 defining the text style.
-</br> `str`
-### (optional) isLong
-display duration, True = long, False = short.
-</br> `str`
 
-## General.reward
-### a method for sending a custom reward to the LifeUp API
-returns request.Response
-### ---code example---
+| Parameter | Required | Explanation |
+| --- | --- | --- |
+| `text` (`str`) | Yes | Message to display. |
+| `type` (`int`) | No | Popup style from `0` to `6`; defaults to `0`. |
+| `isLong` (`bool`) | No | Whether the popup uses the longer display duration; defaults to `False`. |
+
+### `General.reward(content, type, number, skills=None, item_id=None, item_name=None, silent=None)`
+
+Give the user a coin, experience, or item reward.
+
 ```python
-from pyup import PyUp, General
-
-pyup = PyUp('host_ip', 'port')
-up_gen = General(pyup)
-
-reward_result = up_gen.reward(content='example text', type='coin', number=10)
+response = general.reward(content="Daily goal", type="coin", number=10)
 ```
-### ---parameters---
-### content 
-text that appears on the reward notification
-</br>`str`
-### type
-reward type (must be either 'coin', 'exp' or 'item').
-</br>`str`
-### number
-amount of reward given.
-</br>`int`
-### (optional) skills
-array of numbers greater than 0. dicates what skills recieve the exp reward.
-</br>`list`
-### (optional) item_id
-the numerical id of the item the user recieves as a reward.
-</br>`int`
-### (optional) item_name
-the name of the item the user recieves as a reward.
-</br>`str`
-### (optional) silent
-wether the UI notification appears or not.
-</br>`bool`
 
-## General.penalty
-### a method for sending a custom Penalty to the LifeUp API
-returns request.Response
-### ---code example---
+| Parameter | Required | Explanation |
+| --- | --- | --- |
+| `content` (`str`) | Yes | Text shown with the reward. |
+| `type` (`str`) | Yes | Reward type: `"coin"`, `"exp"`, or `"item"`. |
+| `number` (`int`) | Yes | Amount of the reward. |
+| `skills` (`list`) | No | Skill IDs to associate with an experience reward. |
+| `item_id` (`int`) | No | ID of the item to grant. |
+| `item_name` (`str`) | No | Name of the item to grant. |
+| `silent` (`bool`) | No | Whether to suppress the UI notification. |
+
+### `General.penality(content, type, number, skills=None, item_id=None, item_name=None, silent=None)`
+
+Apply a coin, experience, or item penalty. The method is spelled `penality`
+in the current Python API.
+
 ```python
-from pyup import PyUp, General
-
-pyup = PyUp('host_ip', 'port')
-up_gen = General(pyup)
-popup_result = up_gen.penality(content='example text', type='coin', number=10)
+response = general.penality(content="Missed deadline", type="coin", number=5)
 ```
-### ---parameters---
-### content 
-text that appears on the penalty notification
-</br>`str`
-### type
-penality type (must be either 'coin', 'exp' or 'item').
-</br>`str`
-### number
-amount of penality taken.
-</br>`int`
-### (optional) skills
-array of numbers greater than 0. dicates what skills recieve the exp penality.
-</br>`list`
-### (optional) item_id
-the numerical id of the item the user recieves as a penality.
-</br>`int`
-### (optional) item_name
-the name of the item the user recieves as a penality.
-</br>`str`
-### (optional) silent
-wether the UI notification appears or not.
-</br>`bool`
 
-# Task Class
-The Task class is a class of the pyup library that focuses on task related API calls for the LifeUp API.
+| Parameter | Required | Explanation |
+| --- | --- | --- |
+| `content` (`str`) | Yes | Text shown with the penalty. |
+| `type` (`str`) | Yes | Penalty type: `"coin"`, `"exp"`, or `"item"`. |
+| `number` (`int`) | Yes | Amount of the penalty. |
+| `skills` (`list`) | No | Skill IDs to associate with an experience penalty. |
+| `item_id` (`int`) | No | ID of the item to remove. |
+| `item_name` (`str`) | No | Name of the item to remove. |
+| `silent` (`bool`) | No | Whether to suppress the UI notification. |
+
+## Tasks
+
+### `Task.add_task(todo, ...)`
+
+Create a task. Optional values are omitted from the LifeUp request when not
+provided.
+
 ```python
-from pyup import PyUp, Task
-
-pyup = PyUp('host_ip', 'port')
-up_task = Task(pyup)
+response = tasks.add_task(
+    todo="Read for 20 minutes",
+    notes="Before bed",
+    coin=10,
+    exp=5,
+)
 ```
 
-## Task.add_task
-### description
-returns request.Response
-### ---code example---
+| Parameter | Required | Explanation |
+| --- | --- | --- |
+| `todo` (`str`) | Yes | Task title. |
+| `notes` (`str`) | No | Additional task notes. |
+| `coin` (`int`) | No | Fixed coin reward for completing the task. |
+| `coin_var` (`int`) | No | Variable coin reward amount. |
+| `exp` (`int`) | No | Experience reward for completing the task. |
+| `skills` (`list`) | No | Skill IDs associated with the experience reward. |
+| `category` (`int`) | No | Task category ID. |
+| `frequency` (`int`) | No | Repeat frequency for a repeating task. |
+| `importance` (`int`) | No | LifeUp importance rating. |
+| `difficulty` (`int`) | No | LifeUp difficulty rating. |
+| `item_id` (`int`) | No | ID of the item granted as a reward. |
+| `item_name` (`str`) | No | Name of the item granted as a reward. |
+| `item_amount` (`int`) | No | Quantity of the reward item. |
+| `deadline` (`int`) | No | Deadline timestamp used by LifeUp. |
+| `color` (`str`) | No | Task color as a hexadecimal color string. |
+| `background_url` (`str`) | No | URL of the task background image. |
+| `frozen` (`bool`) | No | Whether the task starts frozen. |
+| `freeze_until` (`int`) | No | Timestamp until which the task is frozen. |
+| `coin_penality_factor` (`float`) | No | Coin penalty factor for the task. |
+| `exp_pentalty_factor` (`float`) | No | Experience penalty factor for the task. |
+| `write_feelings` (`bool`) | No | Whether to prompt for feelings when completing the task. |
+
+### `Task.complete_task(id=None, gid=None, name=None, ...)`
+
+Complete an unfinished task, optionally setting its completion count and
+reward behavior.
+
 ```python
-from pyup import PyUp, Task
-
-pyup = PyUp('host_ip', 'port')
-up_task = Task(pyup)
-
-up_task.add_task()
+response = tasks.complete_task(name="Read for 20 minutes", reward_factor=1.5)
 ```
-### ---parameters--
 
-## Task.complete_task
-### description
-returns request.Response
-### ---code example---
+| Parameter | Required | Explanation |
+| --- | --- | --- |
+| `id` (`int`) | One of `id`, `gid`, or `name` | Local task ID. |
+| `gid` (`int`) | One of `id`, `gid`, or `name` | Global task ID. |
+| `name` (`str`) | One of `id`, `gid`, or `name` | Task name. |
+| `ui` (`bool`) | No | Whether LifeUp shows the completion UI. |
+| `count` (`int`) | No | Number of repetitions to complete. |
+| `count_set_type` (`CountSetType`) | No | Whether `count` is absolute or relative. |
+| `count_force_sum_up` (`bool`) | No | Whether to force the repetition count to sum up. |
+| `reward_factor` (`float`) | No | Multiplier applied to the task reward. |
+
+### `Task.give_up_task(id=None, gid=None, name=None)`
+
+Give up a task.
+
 ```python
-from pyup import PyUp, Task
-
-pyup = PyUp('host_ip', 'port')
-up_task = Task(pyup)
-
-up_task.complete_task()
+response = tasks.give_up_task(name="Read for 20 minutes")
 ```
-### ---parameters--
 
-## Task.give_up_task
-### description
-returns request.Response
-### ---code example---
+| Parameter | Required | Explanation |
+| --- | --- | --- |
+| `id` (`int`) | One of `id`, `gid`, or `name` | Local task ID. |
+| `gid` (`int`) | One of `id`, `gid`, or `name` | Global task ID. |
+| `name` (`str`) | One of `id`, `gid`, or `name` | Task name. |
+
+### `Task.freeze_task(id=None, gid=None, name=None)`
+
+Freeze a repeating task.
+
 ```python
-from pyup import PyUp, Task
-
-pyup = PyUp('host_ip', 'port')
-up_task = Task(pyup)
-
-up_task.give_up_task()
+response = tasks.freeze_task(name="Weekly review")
 ```
-### ---parameters--
 
-## Task.freeze_task
-### description
-returns request.Response
-### ---code example---
+| Parameter | Required | Explanation |
+| --- | --- | --- |
+| `id` (`int`) | One of `id`, `gid`, or `name` | Local task ID. |
+| `gid` (`int`) | One of `id`, `gid`, or `name` | Global task ID. |
+| `name` (`str`) | One of `id`, `gid`, or `name` | Task name. |
+
+### `Task.unfreeze_task(id=None, gid=None, name=None)`
+
+Unfreeze a repeating task.
+
 ```python
-from pyup import PyUp, Task
-
-pyup = PyUp('host_ip', 'port')
-up_task = Task(pyup)
-
-up_task.freeze_task()
+response = tasks.unfreeze_task(name="Weekly review")
 ```
-### ---parameters--
 
-## Task.unfreeze_task
-### description
-returns request.Response
-### ---code example---
+| Parameter | Required | Explanation |
+| --- | --- | --- |
+| `id` (`int`) | One of `id`, `gid`, or `name` | Local task ID. |
+| `gid` (`int`) | One of `id`, `gid`, or `name` | Global task ID. |
+| `name` (`str`) | One of `id`, `gid`, or `name` | Task name. |
+
+### `Task.delete_task(id=None, gid=None, name=None)`
+
+Delete a task.
+
 ```python
-from pyup import PyUp, Task
-
-pyup = PyUp('host_ip', 'port')
-up_task = Task(pyup)
-
-up_task.unfreeze_task()
+response = tasks.delete_task(name="Old task")
 ```
-### ---parameters--
 
-## Task.delete_task
-### description
-returns request.Response
-### ---code example---
+| Parameter | Required | Explanation |
+| --- | --- | --- |
+| `id` (`int`) | One of `id`, `gid`, or `name` | Local task ID. |
+| `gid` (`int`) | One of `id`, `gid`, or `name` | Global task ID. |
+| `name` (`str`) | One of `id`, `gid`, or `name` | Task name. |
+
+## Shop
+
+### `Shop.add_item(name, ...)`
+
+Add an item to the shop.
+
 ```python
-from pyup import PyUp, Task
-
-pyup = PyUp('host_ip', 'port')
-up_task = Task(pyup)
-
-up_task.delete_task()
+response = shop.add_item(name="Coffee", desc="A small treat", price=20)
 ```
-### ---parameters--
 
-# Shop Class
-The Shop class is a class of the pyup library that focuses on shop related API calls for the LifeUp API.
+| Parameter | Required | Explanation |
+| --- | --- | --- |
+| `name` (`str`) | Yes | Item name. |
+| `desc` (`str`) | No | Item description. |
+| `icon` (`str`) | No | Item icon identifier or image. |
+| `price` (`int`) | No | Purchase price in coins, from `1` to `999999`. |
+| `action_text` (`str`) | No | Custom text for the item's action button. |
+| `disable_purchase` (`bool`) | No | Whether purchasing the item is disabled. |
+| `stock_number` (`int`) | No | Available stock; `-1` represents unlimited stock. |
+| `category` (`int`) | No | Shop category ID. |
+| `order` (`int`) | No | Item display order. |
+| `own_number` (`int`) | No | Initial quantity owned by the user. |
+| `unlist` (`bool`) | No | Whether the item is hidden from the shop listing. |
+
+### `Shop.edit_item(id=None, name=None, ...)`
+
+Edit an existing shop item.
+
 ```python
-from pyup import PyUp, Shop
-
-pyup = PyUp('host_ip', 'port')
-up_shop = Shop(pyup)
+response = shop.edit_item(name="Coffee", set_price=25, set_desc="Updated treat")
 ```
 
-## Shop.add_item
-### description
-returns request.Response
-### ---code example---
+| Parameter | Required | Explanation |
+| --- | --- | --- |
+| `id` (`int`) | One of `id` or `name` | ID of the item to edit. |
+| `name` (`str`) | One of `id` or `name` | Current item name. |
+| `set_name` (`str`) | No | New item name. |
+| `set_desc` (`str`) | No | New item description. |
+| `set_icon` (`str`) | No | New item icon identifier or image. |
+| `set_price` (`int`) | No | New price, from `1` to `999999`. |
+| `set_price_type` (`CountSetType`) | No | Whether to set the price absolutely or relative to its current value. |
+| `action_text` (`str`) | No | New text for the item's action button. |
+| `disable_purchase` (`bool`) | No | Whether purchasing the item is disabled. |
+| `disable_use` (`bool`) | No | Whether using the item is disabled. |
+| `stock_number` (`int`) | No | New available stock; `-1` represents unlimited stock. |
+| `stock_number_type` (`CountSetType`) | No | Whether to set stock absolutely or relative to its current value. |
+| `title_color_string` (`str`) | No | Item title color as a hexadecimal color string. |
+| `category_id` (`int`) | No | ID of the category to assign the item to. |
+| `order` (`int`) | No | New item display order. |
+| `own_number` (`int`) | No | New quantity owned by the user. |
+| `own_number_type` (`CountSetType`) | No | Whether to set owned quantity absolutely or relatively. |
+| `unlist` (`bool`) | No | Whether the item is hidden from the shop listing. |
+
+`CountSetType` is defined in `pyup.__main__`; its members are `ABSOLUTE` and
+`RELATIVE`.
+
+### `Shop.edit_loot_box(id=None, name=None, sub_id=None, sub_name=None, ...)`
+
+Change a reward entry in a loot-box item.
+
 ```python
-from pyup import PyUp, Shop
-
-pyup = PyUp('host_ip', 'port')
-up_shop = Shop(pyup)
-
-up_shop.add_item()
+response = shop.edit_loot_box(
+    name="Mystery Box",
+    sub_name="Potion",
+    amount=2,
+    probability=50,
+)
 ```
-### ---parameters---
 
-## Shop.edit_item
-### description
-returns request.Response
-### ---code example---
+| Parameter | Required | Explanation |
+| --- | --- | --- |
+| `id` (`int`) | One of `id` or `name` | ID of the loot-box item. |
+| `name` (`str`) | One of `id` or `name` | Name of the loot-box item. |
+| `sub_id` (`int`) | One of `sub_id` or `sub_name` | ID of a reward entry in the loot box. |
+| `sub_name` (`str`) | One of `sub_id` or `sub_name` | Name of a reward entry in the loot box. |
+| `set_type` (`CountSetType`) | No | Whether `amount` is set absolutely or relatively. |
+| `amount` (`int`) | No | Quantity of the reward entry. |
+| `probability` (`int`) | No | Probability assigned to the reward entry. |
+| `fixed` (`bool`) | No | Whether the reward entry is fixed in the loot box. |
+
+### `Shop.use_item(id=None, name=None, use_times=None)`
+
+Use an item from the shop inventory.
+
 ```python
-from pyup import PyUp, Shop
-
-pyup = PyUp('host_ip', 'port')
-up_shop = Shop(pyup)
-
-up_shop.edit_item()
+response = shop.use_item(name="Coffee", use_times=1)
 ```
-### ---parameters---
 
-## Shop.use_item
-### description
-returns request.Response
-### ---code example---
+| Parameter | Required | Explanation |
+| --- | --- | --- |
+| `id` (`int`) | One of `id` or `name` | ID of the item to use. |
+| `name` (`str`) | One of `id` or `name` | Name of the item to use. |
+| `use_times` (`int`) | No | Number of times to use the item; if provided, must be greater than `0`. |
+
+## ATM
+
+### `ATM.deposit(amount)`
+
+Deposit coins into the LifeUp bank.
+
 ```python
-from pyup import PyUp, Shop
-
-pyup = PyUp('host_ip', 'port')
-up_shop = Shop(pyup)
-
-up_shop.use_item()
+response = atm.deposit(amount=50)
 ```
-### ---parameters---
 
-## Shop.edit_loot_box
-### description
-returns request.Response
-### ---code example---
+| Parameter | Required | Explanation |
+| --- | --- | --- |
+| `amount` (`int`) | Yes | Number of coins to deposit; must be greater than `0`. |
+
+### `ATM.withdraw(amount)`
+
+Withdraw coins from the LifeUp bank.
+
 ```python
-from pyup import PyUp, Shop
-
-pyup = PyUp('host_ip', 'port')
-up_shop = Shop(pyup)
-
-up_shop.edit_loot_box()
+response = atm.withdraw(amount=20)
 ```
-### ---parameters---
 
-#  ATM Class
-The ATM class is a class of the pyup library that focuses on ATM related API calls for the LifeUp API.
+| Parameter | Required | Explanation |
+| --- | --- | --- |
+| `amount` (`int`) | Yes | Number of coins to withdraw; must be greater than `0`. |
+
+## Pomodoro
+
+### `Pomodoro.add_record(start_time=None, duration=None, end_time=None, ...)`
+
+Add a Pomodoro record and associate it with a task. Provide at least one of
+`duration`, `start_time`, or `end_time`; the duration must be at least 30
+seconds.
+
 ```python
-from pyup import PyUp, ATM
+from datetime import datetime
 
-pyup = PyUp('host_ip', 'port')
-up_atm = ATM(pyup)
+response = pomodoro.add_record(
+    start_time=datetime.now().astimezone(),
+    duration=1500,
+    task_name="Read for 20 minutes",
+)
 ```
 
-## ATM.deposit
-### description
-returns request.Response
-### ---code example---
+| Parameter | Required | Explanation |
+| --- | --- | --- |
+| `start_time` (`datetime`) | No | Session start time. |
+| `duration` (`int`) | One of `start_time`, `duration`, or `end_time` | Session duration in seconds; must be at least `30`. |
+| `end_time` (`datetime`) | No | Session end time. |
+| `reward_tomatoes` (`bool`) | No | Whether to grant the Pomodoro tomato reward. |
+| `task_id` (`int`) | One of `task_id`, `task_gid`, or `task_name` | Local ID of the associated task. |
+| `task_gid` (`int`) | One of `task_id`, `task_gid`, or `task_name` | Global ID of the associated task. |
+| `task_name` (`str`) | One of `task_id`, `task_gid`, or `task_name` | Name of the associated task. |
+
+### `Pomodoro.edit_pomodoro(edit_item_id, ...)`
+
+Edit a Pomodoro record. If the record is not found, the API may create a new
+one.
+
 ```python
-from pyup import PyUp, ATM
-
-pyup = PyUp('host_ip', 'port')
-up_atm = ATM(pyup)
-
-up_atm.deposit()
-```
-### ---parameters---
-
-## ATM.withdraw
-### description
-returns request.Response
-### ---code example---
-```python
-from pyup import PyUp, ATM
-
-pyup = PyUp('host_ip', 'port')
-up_atm = ATM(pyup)
-
-up_atm.withdraw()
-```
-### ---parameters---
-
-
-#  Pomodoro Class
-The Pomodoro class is a class of the pyup library that focuses on Pomodoro related API calls for the LifeUp API.
-```python
-from pyup import PyUp, Pomodoro
-
-pyup = PyUp('host_ip', 'port')
-up_pomo = Pomodoro(pyup)
+response = pomodoro.edit_pomodoro(
+    edit_item_id=123,
+    duration=1500,
+    task_name="Read for 20 minutes",
+    ui=True,
+)
 ```
 
-## Pomodoro.add_record
-### description
-returns request.Response
-### ---code example---
-```python
-from pyup import PyUp, Pomodoro
+| Parameter | Required | Explanation |
+| --- | --- | --- |
+| `edit_item_id` (`int`) | Yes | ID of the Pomodoro record to edit. |
+| `start_time` (`datetime`) | No | Session start time. |
+| `duration` (`int`) | One of `start_time`, `duration`, or `end_time` | Session duration in seconds; must be at least `30`. |
+| `end_time` (`datetime`) | No | Session end time. |
+| `reward_tomatoes` (`bool`) | No | Whether to grant the Pomodoro tomato reward. |
+| `task_id` (`int`) | One of `task_id`, `task_gid`, or `task_name` | Local ID of the associated task. |
+| `task_gid` (`int`) | One of `task_id`, `task_gid`, or `task_name` | Global ID of the associated task. |
+| `task_name` (`str`) | One of `task_id`, `task_gid`, or `task_name` | Name of the associated task. |
+| `ui` (`bool`) | No | Whether LifeUp shows the edit UI. |
 
-pyup = PyUp('host_ip', 'port')
-up_pomo = Pomodoro(pyup)
-
-up_pomo.add_record()
-```
-### ---parameters---
-
-## Pomodoro.edit_pomodoro
-### description
-returns request.Response
-### ---code example---
-```python
-from pyup import PyUp, Pomodoro
-
-pyup = PyUp('host_ip', 'port')
-up_pomo = Pomodoro(pyup)
-
-up_pomo.edit_pomodoro()
-```
-### ---parameters---
+For more details about the LifeUp API behavior, see the
+[LifeUp API documentation](https://docs.lifeupapp.fun/en/#/guide/api).
